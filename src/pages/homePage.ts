@@ -134,6 +134,15 @@ function renderJourneyCardHtml(j: EnrichedJourney): string {
         </div>
       </div>
 
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--color-border-soft);">
+        ${j.galleryImages
+          .slice(0, 3)
+          .map(
+            (img, idx) => `<img src="${img}" alt="${escapeHtml(j.destination)} photo ${idx + 1}" loading="lazy" style="width:100%;height:3.6rem;object-fit:cover;cursor:pointer;" data-gallery-id="${j.id}" />`
+          )
+          .join('')}
+      </div>
+
       <div class="journey-card-body">
         <h4 style="font-size:1.15rem;font-weight:900;color:var(--color-primary);margin-bottom:0.35rem;">
           ${escapeHtml(j.title)}

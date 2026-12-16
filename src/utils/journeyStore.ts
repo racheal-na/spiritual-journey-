@@ -1,15 +1,34 @@
 import trueBg from '../assets/image copy 2.png';
+import maryImage from '../assets/image copy.png';
+import worshipImage from '../assets/image.png';
+
 import lalibelaImg from '../assets/lalibela.jpg';
+import lalibelaColonnadeImg from '../assets/lalibela_colonnade.jpg';
+import lalibelaInteriorImg from '../assets/lalibela_interior.jpg';
+
 import axumImg from '../assets/axum.jpg';
+import axumFaithfulImg from '../assets/axum_faithful.jpg';
+import axumSunsetImg from '../assets/axum_sunset.jpg';
+
 import debreLibanosImg from '../assets/debre_libanos.jpg';
+import debreLibanosBridgeImg from '../assets/debre_libanos_bridge.jpg';
+import debreLibanosFootpathImg from '../assets/debre_libanos_footpath.jpg';
+
 import gondarImg from '../assets/gondar.jpg';
+import gondarCeilingImg from '../assets/gondar_ceiling.jpg';
+import gondarWallsImg from '../assets/gondar_walls.jpg';
+
 import gishenMariamImg from '../assets/gishen_mariam.jpg';
+import gishenPlateauImg from '../assets/gishen_plateau.jpg';
+import gishenMonasteryImg from '../assets/gishen_monastery.jpg';
+
 import type { Journey } from '../types/models';
 
 export interface PlacePreset {
   key: string;
   nameEn: string;
   image: string;
+  gallery: string[];
   defaultTitle: string;
   defaultDestination: string;
   defaultDeparture: string;
@@ -18,11 +37,21 @@ export interface PlacePreset {
   defaultPrice: number;
 }
 
+export const PLACE_GALLERIES = {
+  bezawit: [trueBg, maryImage, worshipImage],
+  lalibela: [lalibelaImg, lalibelaColonnadeImg, lalibelaInteriorImg],
+  axum: [axumImg, axumFaithfulImg, axumSunsetImg],
+  debre_libanos: [debreLibanosImg, debreLibanosBridgeImg, debreLibanosFootpathImg],
+  gondar: [gondarImg, gondarCeilingImg, gondarWallsImg],
+  gishen: [gishenMariamImg, gishenPlateauImg, gishenMonasteryImg],
+};
+
 export const PLACE_PRESETS: PlacePreset[] = [
   {
     key: 'bezawit',
     nameEn: 'Bezawit Mariam',
     image: trueBg,
+    gallery: PLACE_GALLERIES.bezawit,
     defaultTitle: 'መንፈሳዊ ጉዞ ወደ ቤዛዊተ ማርያም ገዳም',
     defaultDestination: 'ቤዛዊተ ማርያም ገዳም (Bezawit Mariam Monastery)',
     defaultDeparture: 'የካ ሚካኤል (መገናኛ)',
@@ -34,6 +63,7 @@ export const PLACE_PRESETS: PlacePreset[] = [
     key: 'lalibela',
     nameEn: 'Lalibela',
     image: lalibelaImg,
+    gallery: PLACE_GALLERIES.lalibela,
     defaultTitle: 'መንፈሳዊ ጉዞ ወደ ላሊበላ ውቅር አብያተ ክርስቲያናት',
     defaultDestination: 'ላሊበላ (Lalibela Rock-Hewn Churches)',
     defaultDeparture: 'አዲስ አበባ (Addis Ababa)',
@@ -45,6 +75,7 @@ export const PLACE_PRESETS: PlacePreset[] = [
     key: 'axum',
     nameEn: 'Aksum Tsion',
     image: axumImg,
+    gallery: PLACE_GALLERIES.axum,
     defaultTitle: 'መንፈሳዊ ጉዞ ወደ አክሱም ጽዮን ማርያም',
     defaultDestination: 'አክሱም ጽዮን (Aksum Tsion Mariam)',
     defaultDeparture: 'አዲስ አበባ (Addis Ababa)',
@@ -56,6 +87,7 @@ export const PLACE_PRESETS: PlacePreset[] = [
     key: 'debre_libanos',
     nameEn: 'Debre Libanos',
     image: debreLibanosImg,
+    gallery: PLACE_GALLERIES.debre_libanos,
     defaultTitle: 'መንፈሳዊ ጉዞ ወደ ደብረ ሊባኖስ ገዳም',
     defaultDestination: 'ደብረ ሊባኖስ ገዳም (Debre Libanos Monastery)',
     defaultDeparture: 'አዲስ አበባ (Addis Ababa)',
@@ -67,6 +99,7 @@ export const PLACE_PRESETS: PlacePreset[] = [
     key: 'gondar',
     nameEn: 'Gondar',
     image: gondarImg,
+    gallery: PLACE_GALLERIES.gondar,
     defaultTitle: 'መንፈሳዊ ጉዞ ወደ ጎንደር ደብረ ብርሃን ሥላሴ',
     defaultDestination: 'ጎንደር (Gondar — Debre Berhan Selassie)',
     defaultDeparture: 'አዲስ አበባ (Addis Ababa)',
@@ -78,6 +111,7 @@ export const PLACE_PRESETS: PlacePreset[] = [
     key: 'gishen',
     nameEn: 'Gishen Mariam',
     image: gishenMariamImg,
+    gallery: PLACE_GALLERIES.gishen,
     defaultTitle: 'መንፈሳዊ ጉዞ ወደ ግሸን ደብረ ከርቤ ማርያም',
     defaultDestination: 'ግሸን ማርያም (Gishen Debre Kerbe)',
     defaultDeparture: 'አዲስ አበባ (Addis Ababa)',
@@ -241,15 +275,23 @@ export function resetDefaultStoreJourneys(): Journey[] {
   return defaults;
 }
 
-export function resolvePlaceImageByText(title: string, destination: string, purpose = ''): string | undefined {
+export function resolvePlaceGalleryByText(
+  title: string,
+  destination: string,
+  purpose = ''
+): string[] | undefined {
   const text = `${title} ${destination} ${purpose}`.toLowerCase();
-  if (/lalibela|ላሊበላ|giyorgis|ጊዮርጊስ/.test(text)) return lalibelaImg;
-  if (/aksum|axum|አክሱም|tsion|ጽዮን/.test(text)) return axumImg;
-  if (/debre libanos|ደብረ ሊባኖስ|libanos/.test(text)) return debreLibanosImg;
-  if (/gondar|ጎንደር|berhan selassie|ብርሃን ሥላሴ/.test(text)) return gondarImg;
-  if (/gishen|ግሸን|debre kerbe|ከርቤ/.test(text)) return gishenMariamImg;
-  if (/bezawit|ቤዛዊተ|bahir dar|ባሕር ዳር/.test(text)) return trueBg;
+  if (/lalibela|ላሊበላ|giyorgis|ጊዮርጊስ/.test(text)) return PLACE_GALLERIES.lalibela;
+  if (/aksum|axum|አክሱም|tsion|ጽዮን/.test(text)) return PLACE_GALLERIES.axum;
+  if (/debre libanos|ደብረ ሊባኖስ|libanos/.test(text)) return PLACE_GALLERIES.debre_libanos;
+  if (/gondar|ጎንደር|berhan selassie|ብርሃን ሥላሴ/.test(text)) return PLACE_GALLERIES.gondar;
+  if (/gishen|ግሸን|debre kerbe|ከርቤ/.test(text)) return PLACE_GALLERIES.gishen;
+  if (/bezawit|ቤዛዊተ|bahir dar|ባሕር ዳር/.test(text)) return PLACE_GALLERIES.bezawit;
   return undefined;
+}
+
+export function resolvePlaceImageByText(title: string, destination: string, purpose = ''): string | undefined {
+  return resolvePlaceGalleryByText(title, destination, purpose)?.[0];
 }
 
 export function mergeWithJourneyStore(backendJourneys: Journey[]): Journey[] {

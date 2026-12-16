@@ -1,7 +1,7 @@
 import trueBg from '../assets/image copy 2.png';
 import maryImage from '../assets/image copy.png';
 import worshipImage from '../assets/image.png';
-import { resolvePlaceImageByText } from './journeyStore';
+import { PLACE_GALLERIES, resolvePlaceGalleryByText } from './journeyStore';
 import type {
   DestinationSummary,
   EnrichedJourney,
@@ -68,8 +68,6 @@ export const JOURNEY_CATEGORIES: JourneyCategoryMeta[] = [
     descriptionEn: 'Teachings from church fathers and youth fellowships.',
   },
 ];
-
-const JOURNEY_IMAGES = [trueBg, maryImage, worshipImage];
 
 const ETHIOPIA_GEO_MATCHES = [
   { keywords: ['bezawit', 'ቤዛዊተ', 'bahir dar', 'ባሕር ዳር', 'tana', 'ጣና'], lat: 11.5742, lng: 37.3914, regionAm: 'አማራ ክልል (ባሕር ዳር)', regionEn: 'Amhara Region (Bahir Dar)' },
@@ -139,26 +137,31 @@ export function inferJourneyCategories(journey: Journey): {
   return { primary: matches[0], secondary: matches };
 }
 
+const FALLBACK_GALLERIES = [
+  PLACE_GALLERIES.bezawit,
+  PLACE_GALLERIES.debre_libanos,
+  PLACE_GALLERIES.lalibela,
+  PLACE_GALLERIES.axum,
+  PLACE_GALLERIES.gishen,
+  PLACE_GALLERIES.gondar,
+];
+
 export function enrichJourneys(journeys: Journey[]): EnrichedJourney[] {
   return journeys.map((j, idx) => {
     const lifecycle = classifyJourneyLifecycle(j);
     const { primary, secondary } = inferJourneyCategories(j);
-    const matchedPlaceImg = resolvePlaceImageByText(j.title, j.destination, j.spiritualPurpose);
-    const coverImage = j.imageUrl || matchedPlaceImg || JOURNEY_IMAGES[idx % JOURNEY_IMAGES.length];
+    const placeGallery =
+      resolvePlaceGalleryByText(j.title, j.destination, j.spiritualPurpose) ||
+      FALLBACK_GALLERIES[idx % FALLBACK_GALLERIES.length];
+    const coverImage = j.imageUrl || placeGallery[0];
+    const galleryImages = Array.from(new Set([coverImage, ...placeGallery]));
     return {
       ...j,
       lifecycle,
       category: primary,
       secondaryCategories: secondary,
       coverImage,
-      galleryImages: Array.from(
-        new Set([
-          coverImage,
-          JOURNEY_IMAGES[idx % JOURNEY_IMAGES.length],
-          JOURNEY_IMAGES[(idx + 1) % JOURNEY_IMAGES.length],
-          JOURNEY_IMAGES[(idx + 2) % JOURNEY_IMAGES.length],
-        ])
-      ),
+      galleryImages,
       coordinates: resolveCoordinates(j.destination, j.departureLocation, idx),
     };
   });
