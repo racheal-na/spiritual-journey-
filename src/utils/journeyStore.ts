@@ -121,8 +121,8 @@ export const PLACE_PRESETS: PlacePreset[] = [
   },
 ];
 
-const IMAGES_STORAGE_KEY = 'sj_journey_images_v1';
-const STORE_JOURNEYS_KEY = 'sj_store_journeys_v1';
+const IMAGES_STORAGE_KEY = 'sj_journey_images_v2';
+const STORE_JOURNEYS_KEY = 'sj_store_journeys_v2';
 
 function buildDefaultStoreJourneys(): Journey[] {
   const now = new Date();
@@ -299,10 +299,14 @@ export function mergeWithJourneyStore(backendJourneys: Journey[]): Journey[] {
   const storeJourneys = getStoreJourneys();
   const attachImage = (j: Journey): Journey => {
     const composite = `${j.title.trim().toLowerCase()}::${j.destination.trim().toLowerCase()}`;
-    const storedImg = imageMap[j.id] || imageMap[composite] || j.imageUrl;
+    const candidate = imageMap[j.id] || imageMap[composite] || j.imageUrl;
+    const isExternalOrData =
+      typeof candidate === 'string' &&
+      (candidate.startsWith('data:') || candidate.startsWith('http://') || candidate.startsWith('https://'));
+    const freshBundled = resolvePlaceImageByText(j.title, j.destination, j.spiritualPurpose);
     return {
       ...j,
-      imageUrl: storedImg || resolvePlaceImageByText(j.title, j.destination, j.spiritualPurpose),
+      imageUrl: isExternalOrData ? candidate : freshBundled || candidate,
     };
   };
   const hydrated = backendJourneys.map(attachImage);
