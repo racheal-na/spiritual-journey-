@@ -8,10 +8,34 @@ export function renderLoginPage(onNavigate: (path: string) => void): HTMLElement
 
   const params = new URLSearchParams(window.location.search);
   const isRegistered = params.get('registered') === 'true';
+  const isAdminPreset = params.get('role') === 'admin';
   const journeyId = params.get('journeyId');
 
+  const ADMIN_EMAIL = 'admin@spiritualjourney.com';
+  const ADMIN_PASS = 'admin123';
+
+  let emailValue = isAdminPreset ? ADMIN_EMAIL : '';
+  let passwordValue = isAdminPreset ? ADMIN_PASS : '';
   let error = '';
   let loading = false;
+
+  const submitLogin = async (email: string, password: string) => {
+    emailValue = email;
+    passwordValue = password;
+    loading = true;
+    error = '';
+    render();
+    try {
+      const user = await authStore.login(email, password);
+      if (user.role === 'ADMIN') onNavigate('/admin');
+      else if (journeyId) onNavigate(`/dashboard?book=true&journeyId=${encodeURIComponent(journeyId)}`);
+      else onNavigate('/dashboard');
+    } catch (err) {
+      error = err instanceof Error ? err.message : 'Login failed. Please try again.';
+      loading = false;
+      render();
+    }
+  };
 
   const render = () => {
     root.innerHTML = `
@@ -34,16 +58,35 @@ export function renderLoginPage(onNavigate: (path: string) => void): HTMLElement
           <form id="login-form" style="display:flex;flex-direction:column;gap:1rem;">
             <div>
               <label class="form-label" for="login-email">Email Address</label>
-              <input id="login-email" type="email" required class="form-control" placeholder="you@example.com" />
+              <input id="login-email" type="email" required class="form-control" value="${escapeHtml(emailValue)}" placeholder="you@example.com" />
             </div>
             <div>
               <label class="form-label" for="login-password">Password</label>
-              <input id="login-password" type="password" required class="form-control" placeholder="Your password" />
+              <input id="login-password" type="password" required class="form-control" value="${escapeHtml(passwordValue)}" placeholder="Your password" />
             </div>
             <button type="submit" class="btn btn-primary btn-block" ${loading ? 'disabled' : ''}>
               ${loading ? 'Signing in...' : 'ይግቡ (Sign In)'}
             </button>
           </form>
+
+          <!-- Instructor / Admin Login Helper -->
+          <div style="margin-top:1.35rem;padding:1rem;border-radius:1rem;background:var(--color-amber-bg);border:1px solid var(--color-amber-border);">
+            <div style="font-size:0.78rem;font-weight:800;color:var(--color-accent-hover);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.45rem;">
+              Instructor / Admin Access
+            </div>
+            <div style="font-size:0.8rem;color:var(--color-primary);line-height:1.65;margin-bottom:0.75rem;">
+              <div><strong>Email:</strong> <span class="mono">${ADMIN_EMAIL}</span></div>
+              <div><strong>Password:</strong> <span class="mono">${ADMIN_PASS}</span></div>
+            </div>
+            <div class="grid-2" style="gap:0.5rem;">
+              <button type="button" id="fill-admin-btn" class="btn btn-outline btn-sm" ${loading ? 'disabled' : ''}>
+                Fill Credentials
+              </button>
+              <button type="button" id="login-admin-btn" class="btn btn-accent btn-sm" ${loading ? 'disabled' : ''}>
+                Login as Admin →
+              </button>
+            </div>
+          </div>
 
           <p style="text-align:center;font-size:0.86rem;color:var(--color-muted);margin-top:1.35rem;">
             Don't have an account?
@@ -57,19 +100,17 @@ export function renderLoginPage(onNavigate: (path: string) => void): HTMLElement
       e.preventDefault();
       const email = (root.querySelector('#login-email') as HTMLInputElement).value.trim();
       const password = (root.querySelector('#login-password') as HTMLInputElement).value;
-      loading = true;
-      error = '';
+      await submitLogin(email, password);
+    });
+
+    root.querySelector('#fill-admin-btn')?.addEventListener('click', () => {
+      emailValue = ADMIN_EMAIL;
+      passwordValue = ADMIN_PASS;
       render();
-      try {
-        const user = await authStore.login(email, password);
-        if (user.role === 'ADMIN') onNavigate('/admin');
-        else if (journeyId) onNavigate(`/dashboard?book=true&journeyId=${encodeURIComponent(journeyId)}`);
-        else onNavigate('/dashboard');
-      } catch (err) {
-        error = err instanceof Error ? err.message : 'Login failed. Please try again.';
-        loading = false;
-        render();
-      }
+    });
+
+    root.querySelector('#login-admin-btn')?.addEventListener('click', async () => {
+      await submitLogin(ADMIN_EMAIL, ADMIN_PASS);
     });
 
     root.querySelectorAll<HTMLAnchorElement>('[data-link]').forEach((a) => {
