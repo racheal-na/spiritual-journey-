@@ -310,11 +310,6 @@ export function renderDashboardPage(onNavigate: (path: string) => void): HTMLEle
     root.querySelector('#dash-booking-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!selectedJourney) return;
-      if (selectedJourney.isStoreOnly) {
-        error = 'This destination is currently a store preview. Please ask an Admin to click "Publish to DB" or choose a live database journey.';
-        render();
-        return;
-      }
       for (let i = 0; i < passengers.length; i++) {
         if (!passengers[i].fullName.trim() || !passengers[i].phone.trim()) {
           error = `Please fill name and phone for passenger ${i + 1}`;

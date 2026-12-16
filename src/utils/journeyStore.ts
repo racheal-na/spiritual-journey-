@@ -121,8 +121,8 @@ export const PLACE_PRESETS: PlacePreset[] = [
   },
 ];
 
-const IMAGES_STORAGE_KEY = 'sj_journey_images_v2';
-const STORE_JOURNEYS_KEY = 'sj_store_journeys_v2';
+const IMAGES_STORAGE_KEY = 'sj_journey_images_v3';
+const STORE_JOURNEYS_KEY = 'sj_store_journeys_v3';
 
 function buildDefaultStoreJourneys(): Journey[] {
   const now = new Date();
@@ -133,6 +133,22 @@ function buildDefaultStoreJourneys(): Journey[] {
   };
 
   return [
+    {
+      id: 'store-bezawit-mariam',
+      title: 'መንፈሳዊ ጉዞ ወደ ቤዛዊተ ማርያም ገዳም',
+      description:
+        'የክርስቶስ ፀጋና ሰላም ከእናንተ ጋር ይሁን ዉድ የእግዚአብሄር ቤተሰቦች። ለመስከረም 10 ወደ ቤዛዊተ ማርያም ገዳም አጭር መንፈሳዊ ጉዞ ስላዘጋጀን ለእሑድ ጊዜዎን መድበው እንዲጠብቁን በእግዚአብሔር ስም እንጠይቃለን።',
+      spiritualPurpose: 'መዝሙር፣ ጥምቀት (ጠበል)፣ ምክረ አበው እና ኣጋፔ',
+      departureLocation: 'የካ ሚካኤል (መገናኛ)',
+      destination: 'ቤዛዊተ ማርያም ገዳም (Bezawit Mariam Monastery)',
+      journeyDate: daysFromNow(6),
+      departureTime: 'ጠዋት 1፡00 (7:00 AM)',
+      price: 250,
+      totalCapacity: 50,
+      availableCapacity: 42,
+      status: 'ACTIVE',
+      imageUrl: trueBg,
+    },
     {
       id: 'store-debre-libanos',
       title: 'መንፈሳዊ ጉዞ ወደ ደብረ ሊባኖስ ገዳም',
@@ -147,7 +163,6 @@ function buildDefaultStoreJourneys(): Journey[] {
       availableCapacity: 34,
       status: 'ACTIVE',
       imageUrl: debreLibanosImg,
-      isStoreOnly: true,
     },
     {
       id: 'store-lalibela',
@@ -163,7 +178,6 @@ function buildDefaultStoreJourneys(): Journey[] {
       availableCapacity: 28,
       status: 'ACTIVE',
       imageUrl: lalibelaImg,
-      isStoreOnly: true,
     },
     {
       id: 'store-axum',
@@ -179,7 +193,6 @@ function buildDefaultStoreJourneys(): Journey[] {
       availableCapacity: 22,
       status: 'ACTIVE',
       imageUrl: axumImg,
-      isStoreOnly: true,
     },
     {
       id: 'store-gishen',
@@ -195,7 +208,6 @@ function buildDefaultStoreJourneys(): Journey[] {
       availableCapacity: 41,
       status: 'ACTIVE',
       imageUrl: gishenMariamImg,
-      isStoreOnly: true,
     },
     {
       id: 'store-gondar',
@@ -211,7 +223,6 @@ function buildDefaultStoreJourneys(): Journey[] {
       availableCapacity: 0,
       status: 'COMPLETED',
       imageUrl: gondarImg,
-      isStoreOnly: true,
     },
   ];
 }
@@ -260,6 +271,16 @@ export function addStoreJourney(journey: Journey): void {
   if (journey.imageUrl) {
     saveJourneyImage(journey.id, journey.title, journey.destination, journey.imageUrl);
   }
+}
+
+export function updateStoreJourney(id: string, patch: Partial<Journey>): Journey | null {
+  const list = getStoreJourneys();
+  const idx = list.findIndex((j) => j.id === id);
+  if (idx === -1) return null;
+  const updated = { ...list[idx], ...patch };
+  list[idx] = updated;
+  writeJson(STORE_JOURNEYS_KEY, list);
+  return updated;
 }
 
 export function removeStoreJourney(id: string): void {

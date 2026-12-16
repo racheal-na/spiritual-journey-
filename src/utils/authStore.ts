@@ -62,6 +62,7 @@ class AuthStore {
   logout(): void {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
+    authApi.logoutLocal();
     this.user = null;
     this.notify();
   }

@@ -86,7 +86,6 @@ export function renderAdminPage(onNavigate: (path: string) => void): HTMLElement
     totalCapacity: '50',
     description: '',
     imageUrl: '',
-    saveTarget: 'BOTH' as 'BOTH' | 'STORE',
   };
 
   let cameraInstance: Html5QrcodeInstance | null = null;
@@ -414,13 +413,7 @@ export function renderAdminPage(onNavigate: (path: string) => void): HTMLElement
             <button type="button" id="adm-reset-store" class="btn btn-outline btn-sm">Reset Sample Store Places</button>
           </div>
           <form id="adm-create-journey" class="panel-card" style="margin-bottom:1.5rem;display:flex;flex-direction:column;gap:0.9rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
-              <h3 style="font-size:1.1rem;">Add Journey &amp; Post Place Image</h3>
-              <div style="display:flex;gap:0.4rem;">
-                <button type="button" data-save-target="BOTH" class="btn btn-sm ${journeyDraft.saveTarget === 'BOTH' ? 'btn-primary' : 'btn-outline'}">DB + Store</button>
-                <button type="button" data-save-target="STORE" class="btn btn-sm ${journeyDraft.saveTarget === 'STORE' ? 'btn-accent' : 'btn-outline'}">Store Only</button>
-              </div>
-            </div>
+            <h3 style="font-size:1.1rem;">Add Journey &amp; Post Place Image</h3>
             <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
               ${PLACE_PRESETS.map(
                 (p) => `<button type="button" data-preset-key="${p.key}" class="btn btn-outline btn-sm" style="gap:0.4rem;"><img src="${p.image}" alt="" style="width:1.25rem;height:1.25rem;border-radius:0.3rem;object-fit:cover;"/>${escapeHtml(p.nameEn)}</button>`
@@ -453,7 +446,7 @@ export function renderAdminPage(onNavigate: (path: string) => void): HTMLElement
               .map((j) => {
                 const img = j.imageUrl || resolvePlaceImageByText(j.title, j.destination, j.spiritualPurpose);
                 return `<div class="panel-card" style="padding:0;overflow:hidden;">
-                  ${img ? `<div style="position:relative;height:9.5rem;"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;" /><span class="badge ${j.isStoreOnly ? 'badge-limited' : 'badge-open'}" style="position:absolute;top:0.5rem;right:0.5rem;">${j.isStoreOnly ? 'Store Data' : 'Live DB'}</span></div>` : ''}
+                  ${img ? `<div style="position:relative;height:9.5rem;"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;" /><span class="badge badge-open" style="position:absolute;top:0.5rem;right:0.5rem;">Active</span></div>` : ''}
                   <div style="padding:1rem;">
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
                       <div><strong>${escapeHtml(j.title)}</strong><div style="font-size:0.8rem;color:var(--color-muted);">${escapeHtml(j.destination)} • ${escapeHtml(formatJourneyDate(j.journeyDate))}</div></div>
@@ -463,12 +456,8 @@ export function renderAdminPage(onNavigate: (path: string) => void): HTMLElement
                       <span style="font-size:0.82rem;">Seats: <strong>${j.availableCapacity} / ${j.totalCapacity}</strong></span>
                       <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                         <label class="btn btn-outline btn-sm" style="cursor:pointer;">Photo<input type="file" accept="image/*" hidden data-upload-for="${j.id}" /></label>
-                        ${
-                          j.isStoreOnly
-                            ? `<button type="button" class="btn btn-sm" style="background:var(--color-emerald);color:#fff;" data-publish-store="${j.id}">Publish DB</button>
-                               <button type="button" class="btn btn-sm" style="color:var(--color-red);" data-remove-store="${j.id}">Remove</button>`
-                            : `<button type="button" class="btn btn-primary btn-sm" data-add-seats="${j.id}">+10 Seats</button>`
-                        }
+                        <button type="button" class="btn btn-primary btn-sm" data-add-seats="${j.id}">+10 Seats</button>
+                        <button type="button" class="btn btn-sm" style="color:var(--color-red);" data-remove-store="${j.id}">Remove</button>
                       </div>
                     </div>
                   </div>
@@ -654,13 +643,6 @@ export function renderAdminPage(onNavigate: (path: string) => void): HTMLElement
       loadData();
     });
 
-    root.querySelectorAll<HTMLElement>('[data-save-target]').forEach((b) => {
-      b.addEventListener('click', () => {
-        journeyDraft.saveTarget = (b.dataset.saveTarget as 'BOTH' | 'STORE') || 'BOTH';
-        render();
-      });
-    });
-
     root.querySelectorAll<HTMLElement>('[data-preset-key]').forEach((b) => {
       b.addEventListener('click', () => {
         const preset = PLACE_PRESETS.find((p) => p.key === b.dataset.presetKey);
@@ -697,36 +679,9 @@ export function renderAdminPage(onNavigate: (path: string) => void): HTMLElement
         if (!file || !j) return;
         const compressed = await compressImageFileToDataUrl(file);
         saveJourneyImage(j.id, j.title, j.destination, compressed);
-        if (j.isStoreOnly) addStoreJourney({ ...j, imageUrl: compressed });
+        addStoreJourney({ ...j, imageUrl: compressed });
         actionMsg = `✓ Updated image for "${j.destination}"`;
         await loadData();
-      });
-    });
-
-    root.querySelectorAll<HTMLElement>('[data-publish-store]').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const j = journeys.find((item) => item.id === b.dataset.publishStore);
-        if (!j) return;
-        try {
-          const created = await adminApi.createJourney({
-            title: j.title,
-            description: j.description,
-            spiritualPurpose: j.spiritualPurpose,
-            departureLocation: j.departureLocation,
-            destination: j.destination,
-            journeyDate: j.journeyDate,
-            departureTime: j.departureTime,
-            price: j.price,
-            totalCapacity: j.totalCapacity,
-          });
-          if (j.imageUrl && created.id) saveJourneyImage(created.id, j.title, j.destination, j.imageUrl);
-          removeStoreJourney(j.id);
-          actionMsg = `✓ Published "${j.destination}" to database!`;
-          await loadData();
-        } catch {
-          actionMsg = 'Could not publish to backend database.';
-          render();
-        }
       });
     });
 
@@ -753,40 +708,20 @@ export function renderAdminPage(onNavigate: (path: string) => void): HTMLElement
       const chosenImg = imgInput || journeyDraft.imageUrl || resolvePlaceImageByText(title, destination, spiritualPurpose) || '';
 
       try {
-        if (journeyDraft.saveTarget === 'STORE') {
-          addStoreJourney({
-            id: `store-${Date.now()}`,
-            title,
-            destination,
-            departureLocation,
-            spiritualPurpose,
-            journeyDate,
-            departureTime,
-            price,
-            totalCapacity,
-            availableCapacity: totalCapacity,
-            description,
-            status: 'ACTIVE',
-            imageUrl: chosenImg,
-            isStoreOnly: true,
-          });
-          actionMsg = '✓ Journey & place image saved to Store!';
-        } else {
-          const created = await adminApi.createJourney({
-            title,
-            destination,
-            departureLocation,
-            spiritualPurpose,
-            journeyDate,
-            departureTime,
-            price,
-            totalCapacity,
-            description,
-          });
-          if (chosenImg && created.id) saveJourneyImage(created.id, title, destination, chosenImg);
-          actionMsg = '✓ New spiritual journey & image published!';
-        }
-        journeyDraft = { title: '', destination: '', departureLocation: '', spiritualPurpose: '', journeyDate: '', departureTime: '', price: '250', totalCapacity: '50', description: '', imageUrl: '', saveTarget: 'BOTH' };
+        await adminApi.createJourney({
+          title,
+          destination,
+          departureLocation,
+          spiritualPurpose,
+          journeyDate,
+          departureTime,
+          price,
+          totalCapacity,
+          description,
+          imageUrl: chosenImg,
+        });
+        actionMsg = '✓ New spiritual journey & place image saved!';
+        journeyDraft = { title: '', destination: '', departureLocation: '', spiritualPurpose: '', journeyDate: '', departureTime: '', price: '250', totalCapacity: '50', description: '', imageUrl: '' };
         await loadData();
       } catch (err) {
         actionMsg = err instanceof Error ? err.message : 'Failed to create journey';
