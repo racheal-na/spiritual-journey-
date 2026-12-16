@@ -76,11 +76,11 @@ export function renderNavbar(currentPath: string, onNavigate: (path: string) => 
             </div>
           `
               : `
-            <a href="/login" data-link="/login" class="btn btn-sm" style="color:var(--color-primary);padding:0.45rem 0.65rem;">Log In</a>
-            <a href="/login?role=admin" data-link="/login?role=admin" class="btn btn-outline btn-sm" style="border-radius:9999px;padding:0.42rem 0.85rem;font-size:0.76rem;">
+            <a href="/login" data-link="/login" class="btn btn-sm nav-desktop-action" style="color:var(--color-primary);padding:0.45rem 0.65rem;">Log In</a>
+            <a href="/login?role=admin" data-link="/login?role=admin" class="btn btn-outline btn-sm nav-desktop-action" style="border-radius:9999px;padding:0.42rem 0.85rem;font-size:0.76rem;">
               ${svgIcon('shield', 14)} Admin
             </a>
-            <a href="/register" data-link="/register" class="btn btn-accent btn-sm" style="border-radius:9999px;">
+            <a href="/register" data-link="/register" class="btn btn-accent btn-sm" style="border-radius:9999px;white-space:nowrap;">
               ${svgIcon('ticket', 14)} Book Ticket
             </a>
           `
